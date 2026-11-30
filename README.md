@@ -17,10 +17,14 @@ python3 serve.py
 
 ## Controls
 
-- **Hold** anywhere (~0.17 s, still) → reading starts, ramping from 55% to full speed over 1.4 s
-- **Slide thumb up/down while holding** → faster/slower (100 px ≈ 200 wpm)
-- **Let go** → the surrounding paragraphs come back with your word highlighted
-- **Tap a word** → resume from there. Scrolling works normally when you aren't holding still
+- **Hold** anywhere (still, ~0.17 s): reading starts, warming up from 55% to full speed over 1.4 s
+- **Slide up/down while holding**: faster/slower (100 px ≈ 200 wpm). Labelled comfortable / some loss / skimming
+- **Swipe left while holding**: back one sentence
+- **Let go**: the page fades back in, with your last word highlighted
+- **Tap a word**: start there. ☰ is the contents, Aa is settings (theme, font, size, context line, recall check, rest reminders)
+- Desktop: hold Space; ↑/↓ speed; ←/→ sentence; C contents
+
+The recall check, refreshers, pacing and speed zones come from the research in [RESEARCH.md](RESEARCH.md).
 
 ## Files
 

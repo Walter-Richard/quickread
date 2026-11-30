@@ -6,55 +6,67 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="QuickRead" />
   <meta name="theme-color" content="#fbfaf7" />
   <title>QuickRead</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fbfaf7'/%3E%3Crect x='15' y='6' width='3' height='20' fill='%23e0301e'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fbfaf7'/%3E%3Crect x='15' y='6' width='3' height='20' rx='1.5' fill='%23e0301e'/%3E%3C/svg%3E" />
   <script>
-    // Apply the saved theme before first paint so there is no flash.
-    try { const t = localStorage.getItem('qr:theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    // Apply saved look before first paint so there is no flash.
+    try {
+      const s = JSON.parse(localStorage.getItem('qr:settings') || '{}');
+      if (s.theme) document.documentElement.dataset.theme = s.theme;
+    } catch (e) {}
   </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 18l5-13 5 13M5.8 13.5h6.4" /><path d="M15.5 18l3-8 3 8M16.4 15.5h4.2" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></symbol>
+      <symbol id="i-rewind" viewBox="0 0 24 24"><path d="M9 7H5V3" /><path d="M5.5 7.5A8 8 0 1 1 4 13" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></symbol>
+    </defs>
+  </svg>
+
   <!-- Library -->
   <section id="library" class="screen">
     <header class="lib-head">
-      <div>
-        <h1>QuickRead</h1>
-        <p class="muted">One word at a time, right where your eyes already are.</p>
-      </div>
-      <button class="icon-btn theme-btn" type="button" aria-label="Toggle light/dark">◐</button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>QuickRead</div>
+      <button class="icon-btn ghost theme-cycle" type="button" aria-label="Change theme"><svg><use href="#i-sun" /></svg></button>
     </header>
 
-    <label id="drop" class="drop">
+    <div id="continue" class="continue" hidden></div>
+    <div id="stats" class="stats" hidden></div>
+
+    <div class="shelf-head">
+      <h2>Library</h2>
+      <label class="btn primary" for="file"><svg><use href="#i-upload" /></svg>Add book</label>
       <input id="file" type="file" accept=".epub,.pdf,.txt,.md,.html,.htm,application/epub+zip,application/pdf,text/plain" hidden />
-      <strong>Add a book</strong>
-      <span class="muted">EPUB, PDF (with a text layer), TXT or HTML</span>
-    </label>
+    </div>
     <p id="lib-status" class="status" role="status"></p>
-
-    <button id="sample" class="link-btn" type="button">Try the built-in sample</button>
-
-    <h2 class="list-head">Your books</h2>
-    <ul id="books" class="books"></ul>
+    <ul id="books" class="shelf"></ul>
+    <div id="dropzone" class="dropzone" hidden>Drop to add this book</div>
   </section>
 
   <!-- Reader -->
   <section id="reader" class="screen" hidden>
     <div id="topbar" class="topbar">
-      <button id="back" class="icon-btn" type="button" aria-label="Back to library">‹</button>
-      <button id="toc-btn" class="icon-btn" type="button" aria-label="Contents">☰</button>
+      <button id="back" class="icon-btn ghost" type="button" aria-label="Library"><svg><use href="#i-back" /></svg></button>
       <div class="tb-title">
         <div id="title" class="title"></div>
-        <div id="meta" class="muted small"></div>
+        <div id="chapter" class="chapter"></div>
       </div>
-      <button id="trail-btn" class="icon-btn pill" type="button" aria-pressed="true" title="Show the words around the flashing word">Context</button>
-      <button class="icon-btn theme-btn" type="button" aria-label="Toggle light/dark">◐</button>
-      <div class="wpm-ctl">
-        <button id="slower" class="icon-btn" type="button" aria-label="Slower">−</button>
-        <span id="wpm-label" class="wpm-label">350</span>
-        <button id="faster" class="icon-btn" type="button" aria-label="Faster">+</button>
-      </div>
+      <button id="toc-btn" class="icon-btn ghost" type="button" aria-label="Contents"><svg><use href="#i-list" /></svg></button>
+      <button id="settings-btn" class="icon-btn ghost" type="button" aria-label="Reading settings"><svg><use href="#i-type" /></svg></button>
     </div>
 
     <!-- The whole book, shown whenever you are not holding -->
@@ -62,30 +74,141 @@
       <div id="ctx-text" class="ctx-text"></div>
     </div>
 
+    <!-- Reading view -->
     <div id="stage" class="stage" aria-live="off">
-      <div class="guide top"></div>
-      <div id="word" class="word"><span class="pre"></span><span class="piv"></span><span class="post"></span></div>
-      <div class="guide bottom"></div>
-      <div id="trail" class="trail"><span class="before"></span><span class="now"></span><span class="after"></span></div>
-      <div id="hud" class="hud"></div>
+      <div id="chap-progress" class="chap-progress"><div></div></div>
+      <div class="focus">
+        <div class="guide top"></div>
+        <div id="word" class="word"><span class="pre"></span><span class="piv"></span><span class="post"></span></div>
+        <div class="guide bottom"></div>
+        <div id="trail" class="trail"><span class="before"></span><span class="now"></span><span class="after"></span></div>
+      </div>
+      <div id="hud" class="hud"><b id="hud-wpm">350</b> wpm <span class="zone" id="hud-zone"></span></div>
     </div>
-
     <div id="rail" class="rail"><div id="rail-fill" class="rail-fill"></div></div>
 
     <div id="bottombar" class="bottombar">
-      <input id="seek" type="range" min="0" max="0" value="0" aria-label="Position in book" />
-      <div id="hint" class="hint">Tap any word to start there · hold anywhere to read · slide up/down for speed</div>
+      <div class="scrub">
+        <div id="ticks" class="ticks"></div>
+        <input id="seek" type="range" min="0" max="0" value="0" aria-label="Position in book" />
+      </div>
+      <div class="bb-row">
+        <span id="pos-label" class="bb-side"></span>
+        <div class="speed-pill">
+          <button id="rewind" type="button" aria-label="Back one sentence" class="rw"><svg><use href="#i-rewind" /></svg></button>
+          <button id="slower" type="button" aria-label="Slower"><svg><use href="#i-minus" /></svg></button>
+          <span class="speed-val"><b id="wpm-label">350</b> wpm</span>
+          <button id="faster" type="button" aria-label="Faster"><svg><use href="#i-plus" /></svg></button>
+        </div>
+        <span id="left-label" class="bb-side right"></span>
+      </div>
     </div>
     <div id="progress" class="progress"><div id="progress-fill"></div></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Contents -->
-    <div id="toc" class="toc" hidden>
-      <div class="toc-panel" role="dialog" aria-label="Contents">
-        <div class="toc-head">
+    <div id="toc" class="overlay left" hidden>
+      <div class="panel" role="dialog" aria-label="Contents">
+        <div class="panel-head">
           <strong>Contents</strong>
-          <button id="toc-close" class="icon-btn" type="button" aria-label="Close">✕</button>
+          <button id="toc-close" class="icon-btn ghost" type="button" aria-label="Close"><svg><use href="#i-x" /></svg></button>
         </div>
         <ol id="toc-list" class="toc-list"></ol>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="overlay sheet-wrap" hidden>
+      <div class="sheet" role="dialog" aria-label="Reading settings">
+        <div class="panel-head">
+          <strong>Reading settings</strong>
+          <button id="settings-close" class="icon-btn ghost" type="button" aria-label="Close"><svg><use href="#i-x" /></svg></button>
+        </div>
+        <div class="setting">
+          <span class="s-label">Theme</span>
+          <div class="seg" id="seg-theme">
+            <button type="button" data-v="light" class="sw sw-light">Light</button>
+            <button type="button" data-v="sepia" class="sw sw-sepia">Sepia</button>
+            <button type="button" data-v="dark" class="sw sw-dark">Dark</button>
+          </div>
+        </div>
+        <div class="setting">
+          <span class="s-label">Page font</span>
+          <div class="seg" id="seg-font">
+            <button type="button" data-v="serif" class="f-serif">Serif</button>
+            <button type="button" data-v="sans" class="f-sans">Sans</button>
+          </div>
+        </div>
+        <div class="setting">
+          <span class="s-label">Text size</span>
+          <div class="stepper">
+            <button id="size-down" type="button" aria-label="Smaller text">A</button>
+            <input id="size" type="range" min="15" max="26" step="1" aria-label="Text size" />
+            <button id="size-up" type="button" aria-label="Larger text" class="big">A</button>
+          </div>
+        </div>
+        <label class="setting toggle">
+          <span><span class="s-label">Context line</span><span class="s-sub">Faint words before and after the flashing word</span></span>
+          <input id="opt-trail" type="checkbox" />
+        </label>
+        <label class="setting toggle">
+          <span><span class="s-label">Warm-up ramp</span><span class="s-sub">Ease into full speed at the start of each hold</span></span>
+          <input id="opt-ramp" type="checkbox" />
+        </label>
+        <label class="setting toggle">
+          <span><span class="s-label">Recall check</span><span class="s-sub">At chapter ends, jot one line from memory. Recalling it is what makes it stick</span></span>
+          <input id="opt-recall" type="checkbox" />
+        </label>
+        <label class="setting toggle">
+          <span><span class="s-label">Rest reminders</span><span class="s-sub">A nudge to look away and blink after 10 minutes</span></span>
+          <input id="opt-rest" type="checkbox" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Recall check -->
+    <div id="recall" class="overlay center" hidden>
+      <div class="card recall-card" role="dialog" aria-label="Recall check">
+        <div class="eyebrow" id="recall-eyebrow">End of chapter</div>
+        <h3>What just happened?</h3>
+        <p class="muted">One line, from memory, before you look back. Pulling it out of your head is what makes it stick.</p>
+        <textarea id="recall-text" rows="3" placeholder="In a sentence or two…"></textarea>
+        <div class="card-actions">
+          <button id="recall-skip" class="btn ghost" type="button">Skip</button>
+          <button id="recall-save" class="btn primary" type="button">Save &amp; continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spaced review -->
+    <div id="review" class="overlay center" hidden>
+      <div class="card" role="dialog" aria-label="Quick refresher">
+        <div class="eyebrow">Quick refresher</div>
+        <h3 id="review-ch"></h3>
+        <blockquote id="review-text" class="review-quote"></blockquote>
+        <p class="muted">Still remember what happened next? Think about it for a second before you dive back in.</p>
+        <div class="card-actions"><button id="review-ok" class="btn primary" type="button">Keep reading</button></div>
+      </div>
+    </div>
+
+    <!-- First-run coach -->
+    <div id="coach" class="overlay center" hidden>
+      <div class="card coach-card">
+        <svg class="coach-art" viewBox="0 0 200 120" aria-hidden="true">
+          <rect x="20" y="22" width="160" height="76" rx="12" class="c-phone" />
+          <text x="100" y="66" text-anchor="middle" class="c-word">re<tspan class="c-piv">a</tspan>d</text>
+          <path d="M150 90 v-26" class="c-arrow" />
+          <path d="M144 70 l6 -7 6 7" class="c-arrow" />
+          <circle cx="150" cy="94" r="11" class="c-thumb" />
+        </svg>
+        <h3>Hold to read</h3>
+        <ol class="coach-steps">
+          <li><b>Hold</b> anywhere. Words flash where your eyes already are.</li>
+          <li><b>Slide up</b> to speed up, <b>down</b> to slow down.</li>
+          <li><b>Swipe left</b> while holding to go back a sentence.</li>
+          <li><b>Let go</b> to see the page. <b>Tap any word</b> to start from there.</li>
+        </ol>
+        <button id="coach-ok" class="btn primary wide" type="button">Got it</button>
       </div>
     </div>
   </section>

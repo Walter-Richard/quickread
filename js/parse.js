@@ -218,6 +218,7 @@ async function parseEpub(buf, fallbackTitle) {
   const opf = xml(opfText);
   const base = dirOf(opfPath);
   const title = byTag(opf, 'title')[0]?.textContent?.trim() || fallbackTitle;
+  const author = byTag(opf, 'creator')[0]?.textContent?.replace(/\s+/g, ' ').trim() || '';
 
   const manifest = {};
   for (const it of byTag(opf, 'item')) {
@@ -276,7 +277,7 @@ async function parseEpub(buf, fallbackTitle) {
   for (const it of Object.values(manifest)) {
     if (/\.css$/i.test(it.path)) css += scopeCss((await readZip(it.path)) || '') + '\n';
   }
-  return { title, paragraphs, heads, chapters, startPara, html: chapterHtml, css };
+  return { title, author, paragraphs, heads, chapters, startPara, html: chapterHtml, css };
 }
 
 async function readToc(opf, manifest, base, readZip) {
