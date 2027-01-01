@@ -1,18 +1,24 @@
 # QuickRead
 
-Hold-to-read speed reader (RSVP): words flash one at a time at a fixed point, with a red
-"optimal recognition point" letter so your eyes never move.
+A hold-to-read speed reader for EPUB and PDF. Words flash one at a time at a fixed point,
+with one red letter to look at, so your eyes don't have to move.
+
+![QuickRead reading its built-in sample](docs/demo.gif)
+
+Try it at https://walter-richard.github.io/quickread/ (choose "Try a sample"). Books you add
+stay in your browser.
 
 ## Run
 
-No build step. Serve the folder and open it:
+No build step. You need Python 3. Serve the folder and open it:
 
 ```sh
+git clone https://github.com/Walter-Richard/quickread.git && cd quickread
 python3 serve.py
 ```
 
 - Desktop: http://localhost:5173 (hold Space to read, ↑/↓ speed, ←/→ sentence back/forward)
-- iPhone on the same Wi-Fi: http://<your-mac-LAN-IP>:5173, then Share → Add to Home Screen
+- iPhone on the same Wi-Fi: `http://<your-mac-LAN-IP>:5173`, then Share → Add to Home Screen
   for fullscreen. Turn the phone sideways.
 
 ## Controls
@@ -33,3 +39,7 @@ The recall check, refreshers, pacing and speed zones come from the research in [
 - `js/store.js`: IndexedDB library and reading position (stays on the device)
 
 Tuning constants are at the top of `js/app.js`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
